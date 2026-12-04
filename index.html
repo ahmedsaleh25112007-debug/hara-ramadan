@@ -93,7 +93,37 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	<script>window.HARA_DEFAULT_SERVER="wss://scenario-strict-focal-third.trycloudflare.com/ws";(function(){try{var u=new URL(location.href);if(!u.searchParams.get('server')){u.searchParams.set('server',window.HARA_DEFAULT_SERVER);history.replaceState(null,'',u);}}catch(e){}})();</script></head>
+	<script>
+(function(){
+  var Orig = window.AudioContext || window.webkitAudioContext;
+  if (Orig && window.Proxy) {
+    try {
+      var P = new Proxy(Orig, { construct: function(t, a){ var c = Reflect.construct(t, a); window.__haraAudioCtx = c; return c; } });
+      window.AudioContext = P;
+      if (window.webkitAudioContext) window.webkitAudioContext = P;
+    } catch(e) {}
+  }
+  window.__haraUnlockAudio = function(){
+    try { var c = window.__haraAudioCtx; if (c && c.state !== "running") c.resume(); } catch(e) {}
+  };
+  ["pointerdown","touchstart","keydown","click"].forEach(function(ev){
+    window.addEventListener(ev, window.__haraUnlockAudio, {capture:true, passive:true});
+  });
+  window.addEventListener("load", function(){
+    setTimeout(function(){
+      var c = window.__haraAudioCtx;
+      if (c && c.state !== "running") {
+        var b = document.createElement("button");
+        b.textContent = "\ud83d\udd0a \u0627\u0636\u063a\u0637 \u0644\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0635\u0648\u062a";
+        b.style.cssText = "position:fixed;z-index:999999;left:16px;bottom:16px;padding:14px 20px;border-radius:14px;border:2px solid #d4af37;background:#1a1224;color:#ffd98a;font:bold 18px system-ui;cursor:pointer;box-shadow:0 6px 20px #0008";
+        b.onclick = function(){ window.__haraUnlockAudio(); setTimeout(function(){ if (window.__haraAudioCtx && window.__haraAudioCtx.state === "running") b.remove(); }, 400); };
+        document.body.appendChild(b);
+        var t = setInterval(function(){ if (window.__haraAudioCtx && window.__haraAudioCtx.state === "running") { b.remove(); clearInterval(t); } }, 1000);
+      }
+    }, 5000);
+  });
+})();
+</script><script>window.HARA_DEFAULT_SERVER="wss://scenario-strict-focal-third.trycloudflare.com/ws";(function(){try{var u=new URL(location.href);if(!u.searchParams.get('server')){u.searchParams.set('server',window.HARA_DEFAULT_SERVER);history.replaceState(null,'',u);}}catch(e){}})();</script></head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
